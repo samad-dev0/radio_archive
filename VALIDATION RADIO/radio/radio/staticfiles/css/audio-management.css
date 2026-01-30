@@ -1,0 +1,271 @@
+/* Specific styles for audio management pages */
+
+.file-upload-area {
+    border: 2px dashed #28a745;
+    border-radius: 15px;
+    padding: 3rem 2rem;
+    text-align: center;
+    background: rgba(40, 167, 69, 0.05);
+    transition: all 0.3s ease;
+    margin-bottom: 2rem;
+}
+
+.file-upload-area:hover {
+    background: rgba(40, 167, 69, 0.1);
+    border-color: #1e7e34;
+}
+
+.file-upload-area.dragover {
+    border-style: solid;
+    background: rgba(40, 167, 69, 0.08);
+}
+
+.file-upload-area i {
+    font-size: 4rem;
+    color: #28a745;
+    margin-bottom: 1rem;
+}
+
+.file-info {
+    background: rgba(40, 167, 69, 0.1);
+    border: 1px solid rgba(40, 167, 69, 0.3);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-top: 1rem;
+    display: none;
+}
+
+.file-info.show {
+    display: block;
+}
+
+.audio-preview {
+    background: rgba(40, 167, 69, 0.05);
+    border: 1px solid rgba(40, 167, 69, 0.2);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-top: 2rem;
+    display: none;
+}
+
+.audio-preview.show {
+    display: block;
+}
+
+.preview-title {
+    color: #28a745;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.preview-content {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* Audio editing styles */
+.edit-operations {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+
+.edit-operations > div {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    gap: 0 !important;
+}
+
+.audio-btn {
+    width: 48px !important;
+    height: 48px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.1rem !important;
+    border-radius: 8px !important;
+    border: 2px solid !important;
+    transition: all 0.2s ease !important;
+}
+
+.audio-btn i {
+    margin: 0 !important;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edit-operations .btn {
+    padding: 0.5rem;
+    min-width: 40px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.edit-operations .btn i {
+    margin: 0;
+}
+
+.edit-operations .btn:hover {
+    transform: scale(1.1);
+    transition: all 0.2s ease;
+}
+
+.edit-operations .btn-outline-primary:hover {
+    background-color: #28a745;
+    border-color: #28a745;
+    color: white;
+}
+
+.edit-operations .btn-outline-warning:hover {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: black;
+}
+
+.edit-operations .btn-outline-danger:hover {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: white;
+}
+
+.edit-operations .btn-outline-info:hover {
+    background-color: #17a2b8;
+    border-color: #17a2b8;
+    color: white;
+}
+
+.edit-operations .btn-outline-secondary:hover {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: white;
+}
+
+.edit-operations .btn-outline-success:hover {
+    background-color: #28a745;
+    border-color: #28a745;
+    color: white;
+}
+
+.edit-operations .btn:disabled {
+    opacity: 0.5;
+}
+
+/* Hide audio properties and volume control */
+.audio-properties,
+.volume-control {
+    display: none !important;
+}
+
+/* Hide audio preview */
+.audio-preview {
+    display: none !important;
+}
+
+/* Hide recording area */
+.audio-recording-area {
+    display: none !important;
+}
+
+/* Audio buttons styling */
+.edit-operations .audio-btn {
+    background-color: white !important;
+    border-color: #7f8c8d !important;
+    color: #7f8c8d !important;
+}
+
+.edit-operations .audio-btn:hover {
+    background-color: #f5f5f5 !important;
+    border-color: #6c7a7d !important;
+    color: #6c7a7d !important;
+}
+
+.edit-operations .audio-btn:disabled {
+    background-color: white !important;
+    border-color: #95a5a6 !important;
+    color: #95a5a6 !important;
+    opacity: 0.6;
+}
+
+#recordBtn {
+    background-color: #e74c3c !important;
+    border-color: #e74c3c !important;
+    color: white !important;
+}
+
+#recordBtn:hover:not(:disabled) {
+    background-color: #c0392b !important;
+    border-color: #c0392b !important;
+}
+
+/* Recording Timer Styling */
+#recordingTimer {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    font-size: 2.5rem;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(255, 107, 107, 0.4);
+    animation: pulse-timer 1s infinite;
+    letter-spacing: 3px;
+    font-family: 'Courier New', monospace;
+}
+
+#recordingTimer i {
+    font-size: 1.5rem;
+    margin-right: 0.5rem;
+}
+
+@keyframes pulse-timer {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 8px 30px rgba(255, 107, 107, 0.4);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 12px 40px rgba(255, 107, 107, 0.6);
+    }
+}
+
+/* Microphone Selection Styling */
+#microphoneSelect {
+    border: 2px solid #28a745;
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-size: 1rem;
+    color: #495057;
+    background-color: white;
+    transition: all 0.3s ease;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+#microphoneSelect:hover {
+    border-color: #1e7e34;
+    box-shadow: 0 0 8px rgba(40, 167, 69, 0.3);
+}
+
+#microphoneSelect:focus {
+    outline: none;
+    border-color: #1e7e34;
+    box-shadow: 0 0 12px rgba(40, 167, 69, 0.5);
+}
+
+.form-actions {
+    text-align: center;
+    margin-top: 2rem;
+}

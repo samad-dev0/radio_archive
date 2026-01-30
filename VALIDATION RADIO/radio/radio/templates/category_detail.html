@@ -1,0 +1,410 @@
+v<html lang="fr">
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ category.name }} - Système d'Archivage Audio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{% static 'css/common.css' %}" rel="stylesheet">
+    <style>
+        .body {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8efff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .category-header {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.2);
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-input {
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+
+        .audio-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .audio-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .audio-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .audio-subtitle {
+            color: #666;
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+
+        .audio-meta {
+            background: rgba(40, 167, 69, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .audio-meta small {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .audio-controls {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .audio-controls audio {
+            width: 100%;
+            height: 30px;
+            border-radius: 10px;
+            margin: 0;
+            padding: 0;
+        }
+
+        audio::-webkit-media-controls-panel {
+            background-color: #f8f9fa;
+            padding: 4px !important;
+            gap: 2px !important;
+        }
+
+        audio::-webkit-media-controls-mute-button,
+        audio::-webkit-media-controls-play-button,
+        audio::-webkit-media-controls-timeline,
+        audio::-webkit-media-controls-volume-slider,
+        audio::-webkit-media-controls-current-time-display,
+        audio::-webkit-media-controls-time-remaining-display {
+            margin: 0 2px !important;
+            padding: 0 !important;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-custom {
+            border-radius: 25px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            border: none;
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+
+        .btn-secondary-custom {
+            background: #6c757d;
+            border: none;
+            color: white;
+        }
+
+        .btn-secondary-custom:hover {
+            background: #5a6268;
+            transform: scale(1.05);
+            color: white;
+        }
+
+        .btn-warning-custom {
+            background: #ffc107;
+            border: none;
+            color: #212529;
+        }
+
+        .btn-warning-custom:hover {
+            background: #e0a800;
+            transform: scale(1.05);
+            color: #212529;
+        }
+
+        .btn-danger-custom {
+            background: #dc3545;
+            border: none;
+            color: white;
+        }
+
+        .btn-danger-custom:hover {
+            background: #c82333;
+            transform: scale(1.05);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="sidebar">
+                <img src="{% static 'image/logo_radio_kara.png' %}" alt="Logo Radio KARA" class="img-fluid"
+                    style="max-width: 120px;">
+                <ul class="nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard' %}">
+                            <i class="fas fa-home me-2"></i>Tableau de Bord
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_management' %}">
+                            <i class="fas fa-users me-2"></i>Utilisateurs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'category_management' %}">
+                            <i class="fas fa-tags me-2"></i>Catégories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'audio_management' %}">
+                            <i class="fas fa-music me-2"></i>Audio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">
+                            <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12 main-content">
+                        <div class="category-header">
+                            <h2><i class="fas fa-folder-open me-3"></i>{{ category.name }}</h2>
+                            <p class="mb-0">
+                                {% if category.description %}
+                                {{ category.description }}
+                                {% else %}
+                                Collection audio organisée pour cette catégorie
+                                {% endif %}
+                            </p>
+                            <div class="mt-2">
+                                <span class="badge bg-white text-primary px-3 py-2">
+                                    <i class="fas fa-music me-1"></i>{{ audio_files|length }} fichier{{
+                                    audio_files|length|pluralize:"s" }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="search-container">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control search-input" id="searchInput"
+                                        placeholder="Rechercher dans cette catégorie...">
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex gap-2">
+                                        <select class="form-select" id="sortSelect">
+                                            <option value="title">Trier par titre</option>
+                                            <option value="date">Trier par date</option>
+                                            <option value="producer">Trier par producteur</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" id="audioContainer">
+                            {% for audio in audio_files %}
+                            <div class="col-md-12 mb-4 audio-item">
+                                <div class="audio-card">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h3 class="audio-title">{{ audio.title }}</h3>
+                                            {% if audio.subtitle %}
+                                            <p class="audio-subtitle">{{ audio.subtitle }}</p>
+                                            {% endif %}
+
+                                            {% if audio.description %}
+                                            <div style="background: rgba(40, 167, 69, 0.05); padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border-left: 3px solid #28a745;">
+                                                <strong style="color: #28a745;"><i class="fas fa-align-left me-1"></i>Description:</strong>
+                                                <p style="margin: 0.5rem 0 0 0; color: #555;">{{ audio.description }}</p>
+                                            </div>
+                                            {% endif %}
+
+                                            <div class="audio-meta">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <small><i class="fas fa-user me-1"></i>Producteur: {{
+                                                            audio.producer }}</small><br>
+                                                        <small><i class="fas fa-calendar me-1"></i>Enregistrement: {{
+                                                            audio.recording_date|date:"d/m/Y" }}</small>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <small><i class="fas fa-clock me-1"></i>Durée: {{ audio.duration
+                                                            }}</small><br>
+                                                        <small><i class="fas fa-tachometer-alt me-1"></i>Vitesse: {{
+                                                            audio.speed }}</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="audio-controls">
+                                                <audio controls>
+                                                    <source src="{{ audio.file.url }}" type="audio/mpeg">
+                                                    Votre navigateur ne supporte pas l'élément audio.
+                                                </audio>
+                                            </div>
+                                            <div class="action-buttons">
+                                                <a href="{% url 'audio_detail' audio.id %}"
+                                                    class="btn btn-primary-custom btn-custom">
+                                                    <i class="fas fa-info-circle me-1"></i>Détails
+                                                </a>
+                                                <a href="{{ audio.file.url }}"
+                                                    class="btn btn-secondary-custom btn-custom" download>
+                                                    <i class="fas fa-download me-1"></i>Télécharger
+                                                </a>
+                                                {% if user.is_superuser %}
+                                                <a href="{% url 'edit_audio' audio.id %}"
+                                                    class="btn btn-warning-custom btn-custom">
+                                                    <i class="fas fa-edit me-1"></i>Modifier
+                                                </a>
+                                                <a href="{% url 'delete_audio' audio.id %}"
+                                                    class="btn btn-danger-custom btn-custom">
+                                                    <i class="fas fa-trash me-1"></i>Supprimer
+                                                </a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12">
+                                <div class="empty-state">
+                                    <i class="fas fa-music"></i>
+                                    <h4 class="text-muted">Aucun fichier audio</h4>
+                                    <p class="text-muted">Cette catégorie ne contient pas encore de fichiers audio.</p>
+                                    <a href="{% url 'add_audio' %}" class="btn btn-primary-custom btn-custom">
+                                        <i class="fas fa-plus me-1"></i>Ajouter un fichier
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a href="{% url 'categories' %}" class="btn btn-secondary-custom btn-custom">
+                                <i class="fas fa-arrow-left me-1"></i>Retour aux catégories
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                // Search functionality
+                document.getElementById('searchInput').addEventListener('input', function () {
+                    const searchTerm = this.value.toLowerCase();
+                    const audioItems = document.querySelectorAll('.audio-item');
+
+                    audioItems.forEach(item => {
+                        const title = item.querySelector('.audio-title').textContent.toLowerCase();
+                        const subtitle = item.querySelector('.audio-subtitle')?.textContent.toLowerCase() || '';
+                        const producer = item.textContent.toLowerCase();
+
+                        if (title.includes(searchTerm) || subtitle.includes(searchTerm) || producer.includes(searchTerm)) {
+                            item.style.display = 'block';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+
+                // Sort functionality
+                document.getElementById('sortSelect').addEventListener('change', function () {
+                    const sortBy = this.value;
+                    const container = document.getElementById('audioContainer');
+                    const items = Array.from(container.querySelectorAll('.audio-item'));
+
+                    items.sort((a, b) => {
+                        let aValue, bValue;
+
+                        switch (sortBy) {
+                            case 'title':
+                                aValue = a.querySelector('.audio-title').textContent.toLowerCase();
+                                bValue = b.querySelector('.audio-title').textContent.toLowerCase();
+                                break;
+                            case 'date':
+                                aValue = new Date(a.querySelector('.audio-meta').textContent.match(/(\d{2}\/\d{2}\/\d{4})/)?.[1] || '01/01/2000');
+                                bValue = new Date(b.querySelector('.audio-meta').textContent.match(/(\d{2}\/\d{2}\/\d{4})/)?.[1] || '01/01/2000');
+                                return bValue - aValue;
+                            case 'producer':
+                                aValue = a.querySelector('.audio-meta').textContent.toLowerCase();
+                                bValue = b.querySelector('.audio-meta').textContent.toLowerCase();
+                                break;
+                            default:
+                                return 0;
+                        }
+
+                        return aValue.localeCompare(bValue);
+
+                    items.forEach(item => container.appendChild(item));
+                });
+            </script>
+    <script src="{% static 'js/custom-audio-player.js' %}"></script>
+</body>
+
+</html>

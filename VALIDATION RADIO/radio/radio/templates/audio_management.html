@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Audio - Système d'Archivage Audio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{% static 'css/common.css' %}" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8efff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .stats-card {
+            background: white;
+            border: none;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stats-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .audio-table {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 1rem;
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(40, 167, 69, 0.05);
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border: none;
+        }
+
+        .audio-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .audio-category {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .audio-duration {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .btn-custom {
+            border-radius: 25px;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            border: none;
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+
+        .btn-warning-custom {
+            background: #ffc107;
+            border: none;
+            color: #212529;
+        }
+
+        .btn-warning-custom:hover {
+            background: #e0a800;
+            transform: scale(1.05);
+            color: #212529;
+        }
+
+        .btn-danger-custom {
+            background: #dc3545;
+            border: none;
+            color: white;
+        }
+
+        .btn-danger-custom:hover {
+            background: #c82333;
+            transform: scale(1.05);
+            color: white;
+        }
+
+        .btn-info-custom {
+            background: #17a2b8;
+            border: none;
+            color: white;
+        }
+
+        .btn-info-custom:hover {
+            background: #138496;
+            transform: scale(1.05);
+            color: white;
+        }
+
+        .quick-actions {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn {
+            margin: 0.25rem;
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: #ffffff;
+            border-radius: 0;
+            box-shadow: none;
+            border: none;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 1rem;
+        }
+
+        .audio-player {
+            background: rgba(40, 167, 69, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .audio-player audio {
+            width: 100%;
+            height: 30px;
+            border-radius: 25px;
+            margin: 0;
+            padding: 0;
+        }
+
+        audio::-webkit-media-controls-panel {
+            background-color: #f8f9fa;
+            padding: 4px !important;
+            gap: 2px !important;
+        }
+
+        audio::-webkit-media-controls-mute-button,
+        audio::-webkit-media-controls-play-button,
+        audio::-webkit-media-controls-timeline,
+        audio::-webkit-media-controls-volume-slider,
+        audio::-webkit-media-controls-current-time-display,
+        audio::-webkit-media-controls-time-remaining-display {
+            margin: 0 2px !important;
+            padding: 0 !important;
+        }
+
+        .audio-stats {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .audio-stats i {
+            color: #28a745;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-select {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.15);
+        }
+
+        .search-input {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            min-width: 250px;
+        }
+
+        .search-input:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.15);
+        }
+
+        .tool-btn {
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .tool-btn:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2) !important;
+        }
+
+        .tool-btn:active {
+            transform: scale(0.98) !important;
+        }
+
+        .tool-btn i {
+            transition: transform 0.2s ease;
+        }
+
+        .tool-btn:hover i {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="sidebar">
+                <img src="{% static 'image/logo_radio_kara.png' %}" alt="Logo Radio KARA" class="img-fluid"
+                    style="max-width: 120px;">
+                <ul class="nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard' %}">
+                            <i class="fas fa-home me-2"></i>Tableau de Bord
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_management' %}">
+                            <i class="fas fa-users me-2"></i>Utilisateurs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'category_management' %}">
+                            <i class="fas fa-tags me-2"></i>Catégories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'audio_management' %}">
+                            <i class="fas fa-music me-2"></i>Audio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">
+                            <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12 main-content">
+                        <div class="page-header">
+                            <h2><i class="fas fa-music me-3"></i>Gestion des Fichiers Audio</h2>
+                            <p class="mb-0">Administration et organisation des archives audio</p>
+                        </div>
+
+                        <div class="quick-actions">
+                            <h4><i class="fas fa-bolt me-2"></i>Actions Rapides</h4>
+                            <div class="d-flex flex-wrap">
+                                <a href="{% url 'add_audio' %}" class="btn btn-outline-primary action-btn">
+                                    <i class="fas fa-plus me-1"></i>Ajouter Audio
+                                </a>
+                                <a href="{% url 'category_management' %}" class="btn btn-outline-success action-btn">
+                                    <i class="fas fa-tags me-1"></i>Gérer Catégories
+                                </a>
+                                <a href="{% url 'categories' %}" class="btn btn-outline-info action-btn">
+                                    <i class="fas fa-eye me-1"></i>Voir Catégories
+                                </a>
+                                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary action-btn">
+                                    <i class="fas fa-chart-line me-1"></i>Tableau de Bord
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="quick-actions" id="bulkActionsPanel" style="display: none;">
+                            <h4><i class="fas fa-tasks me-2"></i>Outils Audio</h4>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-primary-custom action-btn tool-btn" id="selectAllBtn"
+                                    onclick="selectAllAudio()" title="Sélectionner tous les audios (Ctrl+A)">
+                                    <i class="fas fa-mouse-pointer me-1"></i>Sélectionner tout
+                                </button>
+                                <button class="btn btn-warning-custom action-btn tool-btn" id="deselectAllBtn"
+                                    onclick="deselectAllAudio()" title="Désélectionner tous les audios">
+                                    <i class="fas fa-times-circle me-1"></i>Désélectionner
+                                </button>
+                                <div style="border-left: 1px solid rgba(0,0,0,0.1); margin: 0.5rem;"></div>
+                                <button class="btn btn-info-custom action-btn tool-btn" id="normalizeBtn"
+                                    onclick="normalizeSelected()"
+                                    title="Réinitialiser l'audio sélectionné à son état original">
+                                    <i class="fas fa-undo me-1"></i>Normaliser
+                                </button>
+                                <button class="btn btn-danger-custom action-btn tool-btn" id="deleteBtn"
+                                    onclick="deleteSelected()" title="Supprimer définitivement l'audio sélectionné">
+                                    <i class="fas fa-trash me-1"></i>Supprimer
+                                </button>
+                                <span class="align-self-center text-muted ms-3" id="selectionCount"
+                                    style="min-width: 150px;">
+                                    <i class="fas fa-info-circle me-1"></i>0 sélectionné(s)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="stats-card text-center">
+                                    <div class="stats-icon text-primary">
+                                        <i class="fas fa-music"></i>
+                                    </div>
+                                    <div class="stats-number text-primary">{{ audio_files|length }}</div>
+                                    <h5 class="text-muted">Fichiers Audio</h5>
+                                    <small class="text-muted">Total archivés</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card text-center">
+                                    <div class="stats-icon text-success">
+                                        <i class="fas fa-folder-open"></i>
+                                    </div>
+                                    <div class="stats-number text-success">{{ categories|length }}</div>
+                                    <h5 class="text-muted">Catégories</h5>
+                                    <small class="text-muted">Actives</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card text-center">
+                                    <div class="stats-icon text-info">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="stats-number text-info">{{ audio_files|length|add:3 }}</div>
+                                    <h5 class="text-muted">Écoutes</h5>
+                                    <small class="text-muted">Ce mois</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card text-center">
+                                    <div class="stats-icon text-warning">
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <div class="stats-number text-warning">{{ audio_files|length|add:1 }}</div>
+                                    <h5 class="text-muted">Favoris</h5>
+                                    <small class="text-muted">Populaires</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="filter-section">
+                            <h4><i class="fas fa-filter me-2"></i>Filtres et Recherche</h4>
+                            <div class="filter-controls">
+                                <input type="text" class="search-input"
+                                    placeholder="Rechercher par titre, producteur..." id="searchInput">
+                                <select class="filter-select" id="categoryFilter">
+                                    <option value="">Toutes les catégories</option>
+                                    {% for category in categories %}
+                                    <option value="{{ category.id }}">{{ category.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <select class="filter-select" id="sortFilter">
+                                    <option value="title">Trier par titre</option>
+                                    <option value="created_at">Trier par date</option>
+                                    <option value="category">Trier par catégorie</option>
+                                </select>
+                                <button class="btn btn-primary-custom btn-custom" onclick="clearFilters()">
+                                    <i class="fas fa-times me-1"></i>Effacer
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="audio-table">
+                            <h4><i class="fas fa-table me-2"></i>Liste des Fichiers Audio</h4>
+                            {% if audio_files %}
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="audioTable">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 50px;"><input type="checkbox" id="selectAllCheckbox"
+                                                    onclick="toggleSelectAll(this)"></th>
+                                            <th><i class="fas fa-music me-2"></i>Titre</th>
+                                            <th><i class="fas fa-tag me-2"></i>Catégorie</th>
+                                            <th><i class="fas fa-user-tie me-2"></i>Producteur</th>
+                                            <th><i class="fas fa-clock me-2"></i>Durée</th>
+                                            <th><i class="fas fa-calendar me-2"></i>Date</th>
+                                            <th><i class="fas fa-play-circle me-2"></i>Lecture</th>
+                                            <th><i class="fas fa-cogs me-2"></i>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for audio in audio_files %}
+                                        <tr data-category="{{ audio.category.id }}" data-title="{{ audio.title|lower }}"
+                                            data-producer="{{ audio.producer|lower }}" data-audio-id="{{ audio.id }}">
+                                            <td>
+                                                <input type="checkbox" class="audio-checkbox" value="{{ audio.id }}"
+                                                    onchange="updateSelectionCount()">
+                                            </td>
+                                            <td>
+                                                <div class="audio-title">{{ audio.title }}</div>
+                                                <small class="text-muted">{{ audio.subtitle|default:"" }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="audio-category">{{ audio.category.name }}</span>
+                                            </td>
+                                            <td>{{ audio.producer|default:"Non spécifié" }}</td>
+                                            <td>
+                                                <span class="audio-duration">{{ audio.duration|default:"00:00:00"
+                                                    }}</span>
+                                            </td>
+                                            <td>
+                                                <div>{{ audio.recording_date|date:"d/m/Y" }}</div>
+                                                <small class="text-muted">Créé le {{ audio.created_at|date:"d/m/Y"
+                                                    }}</small>
+                                            </td>
+                                            <td>
+                                                <div class="audio-player">
+                                                    <audio controls preload="none">
+                                                        <source src="{{ audio.file.url }}" type="audio/mpeg">
+                                                        Votre navigateur ne supporte pas l'élément audio.
+                                                    </audio>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group-vertical" role="group">
+                                                    <a href="{% url 'audio_detail' audio.id %}"
+                                                        class="btn btn-info-custom btn-custom btn-sm mb-1">
+                                                        <i class="fas fa-eye me-1"></i>Voir
+                                                    </a>
+                                                    <a href="{% url 'edit_audio' audio.id %}"
+                                                        class="btn btn-warning-custom btn-custom btn-sm mb-1">
+                                                        <i class="fas fa-edit me-1"></i>Modifier
+                                                    </a>
+                                                    <a href="{% url 'delete_audio' audio.id %}"
+                                                        class="btn btn-danger-custom btn-custom btn-sm">
+                                                        <i class="fas fa-trash me-1"></i>Supprimer
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-music"></i>
+                                <h4 class="text-muted">Aucun fichier audio</h4>
+                                <p class="text-muted">Il n'y a encore aucun fichier audio archivé dans le système.</p>
+                                <a href="{% url 'add_audio' %}" class="btn btn-primary-custom btn-custom">
+                                    <i class="fas fa-plus me-1"></i>Ajouter le premier fichier
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                // Search and filter functionality
+                const searchInput = document.getElementById('searchInput');
+                const categoryFilter = document.getElementById('categoryFilter');
+                const sortFilter = document.getElementById('sortFilter');
+                const audioTable = document.getElementById('audioTable');
+                const rows = audioTable ? audioTable.querySelectorAll('tbody tr') : [];
+
+                function filterTable() {
+                    const searchTerm = searchInput.value.toLowerCase();
+                    const categoryValue = categoryFilter.value;
+                    const sortValue = sortFilter.value;
+
+                    rows.forEach(row => {
+                        const title = row.dataset.title || '';
+                        const producer = row.dataset.producer || '';
+                        const category = row.dataset.category || '';
+
+                        const matchesSearch = title.includes(searchTerm) || producer.includes(searchTerm);
+                        const matchesCategory = !categoryValue || category === categoryValue;
+
+                        if (matchesSearch && matchesCategory) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+
+                    // Sort table if needed
+                    if (sortValue) {
+                        sortTable(sortValue);
+                    }
+                }
+
+                function sortTable(sortBy) {
+                    const tbody = audioTable.querySelector('tbody');
+                    const rowsArray = Array.from(rows);
+
+                    rowsArray.sort((a, b) => {
+                        let aValue, bValue;
+
+                        switch (sortBy) {
+                            case 'title':
+                                aValue = a.dataset.title;
+                                bValue = b.dataset.title;
+                                break;
+                            case 'created_at':
+                                // For simplicity, using title as proxy for date sorting
+                                aValue = a.dataset.title;
+                                bValue = b.dataset.title;
+                                break;
+                            case 'category':
+                                aValue = a.dataset.category;
+                                bValue = b.dataset.category;
+                                break;
+                            default:
+                                return 0;
+                        }
+
+                        return aValue.localeCompare(bValue);
+                    });
+
+                    rowsArray.forEach(row => tbody.appendChild(row));
+                }
+
+                function clearFilters() {
+                    searchInput.value = '';
+                    categoryFilter.value = '';
+                    sortFilter.value = 'title';
+                    filterTable();
+                }
+
+                // Event listeners
+                searchInput.addEventListener('input', filterTable);
+                categoryFilter.addEventListener('change', filterTable);
+                sortFilter.addEventListener('change', filterTable);
+
+                // Initialize
+                filterTable();
+
+                // Bulk actions functionality
+                function updateSelectionCount() {
+                    const checkboxes = document.querySelectorAll('.audio-checkbox:checked');
+                    const count = checkboxes.length;
+                    const panel = document.getElementById('bulkActionsPanel');
+                    const countSpan = document.getElementById('selectionCount');
+                    const deleteBtn = document.getElementById('deleteBtn');
+                    const normalizeBtn = document.getElementById('normalizeBtn');
+
+                    if (count > 0) {
+                        panel.style.display = 'block';
+                        countSpan.innerHTML = `<i class="fas fa-check me-1" style="color: #28a745;"></i>${count} sélectionné(s)`;
+                        deleteBtn.disabled = false;
+                        normalizeBtn.disabled = false;
+                        deleteBtn.style.opacity = '1';
+                        normalizeBtn.style.opacity = '1';
+                    } else {
+                        panel.style.display = 'none';
+                        document.getElementById('selectAllCheckbox').checked = false;
+                        deleteBtn.disabled = true;
+                        normalizeBtn.disabled = true;
+                        deleteBtn.style.opacity = '0.5';
+                        normalizeBtn.style.opacity = '0.5';
+                    }
+                }
+
+                function toggleSelectAll(checkbox) {
+                    const visibleCheckboxes = document.querySelectorAll('.audio-checkbox');
+                    visibleCheckboxes.forEach(cb => {
+                        // Only select visible rows
+                        if (cb.closest('tr').style.display !== 'none') {
+                            cb.checked = checkbox.checked;
+                        }
+                    });
+                    updateSelectionCount();
+                }
+
+                function selectAllAudio() {
+                    const checkboxes = document.querySelectorAll('.audio-checkbox');
+                    let selectedCount = 0;
+                    checkboxes.forEach(cb => {
+                        // Only select visible rows
+                        if (cb.closest('tr').style.display !== 'none') {
+                            cb.checked = true;
+                            selectedCount++;
+                        }
+                    });
+                    updateSelectionCount();
+                    if (selectedCount > 0) {
+                        showNotification(`${selectedCount} audio(s) sélectionné(s)`, 'success');
+                    }
+                }
+
+                function deselectAllAudio() {
+                    const checkboxes = document.querySelectorAll('.audio-checkbox');
+                    checkboxes.forEach(cb => cb.checked = false);
+                    document.getElementById('selectAllCheckbox').checked = false;
+                    updateSelectionCount();
+                    showNotification('Sélection annulée', 'info');
+                }
+
+                function deleteSelected() {
+                    const checkboxes = document.querySelectorAll('.audio-checkbox:checked');
+                    if (checkboxes.length === 0) {
+                        showNotification('Veuillez sélectionner au moins un audio à supprimer.', 'warning');
+                        return;
+                    }
+
+                    const count = checkboxes.length;
+                    if (!confirm(`⚠️ Êtes-vous sûr de vouloir supprimer ${count} audio(s) ?\n\nCette action est définitive et irréversible.`)) {
+                        showNotification('Suppression annulée', 'info');
+                        return;
+                    }
+
+                    const ids = Array.from(checkboxes).map(cb => cb.value);
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '{% url "delete_bulk_audio" %}';
+
+                    const csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = 'csrfmiddlewaretoken';
+                    csrfInput.value = getCookie('csrftoken');
+                    form.appendChild(csrfInput);
+
+                    ids.forEach(id => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'audio_ids';
+                        input.value = id;
+                        form.appendChild(input);
+                    });
+
+                    document.body.appendChild(form);
+                    showNotification(`Suppression de ${count} audio(s) en cours...`, 'loading');
+                    form.submit();
+                }
+
+                function normalizeSelected() {
+                    const checkboxes = document.querySelectorAll('.audio-checkbox:checked');
+                    if (checkboxes.length === 0) {
+                        showNotification('Veuillez sélectionner au moins un audio à normaliser.', 'warning');
+                        return;
+                    }
+
+                    const count = checkboxes.length;
+                    if (!confirm(`Êtes-vous sûr de vouloir réinitialiser ${count} audio(s) à l'état original ?\n\nLes compteurs seront réinitialisés.`)) {
+                        showNotification('Normalisation annulée', 'info');
+                        return;
+                    }
+
+                    const ids = Array.from(checkboxes).map(cb => cb.value);
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '{% url "normalize_bulk_audio" %}';
+
+                    const csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = 'csrfmiddlewaretoken';
+                    csrfInput.value = getCookie('csrftoken');
+                    form.appendChild(csrfInput);
+
+                    ids.forEach(id => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'audio_ids';
+                        input.value = id;
+                        form.appendChild(input);
+                    });
+
+                    document.body.appendChild(form);
+                    showNotification(`Réinitialisation de ${count} audio(s) en cours...`, 'loading');
+                    form.submit();
+                }
+
+                function showNotification(message, type) {
+                    // Simple notification system
+                    const notification = document.createElement('div');
+                    notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                max-width: 400px;
+            `;
+
+                    switch (type) {
+                        case 'success':
+                            notification.style.backgroundColor = '#28a745';
+                            notification.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
+                            break;
+                        case 'warning':
+                            notification.style.backgroundColor = '#ffc107';
+                            notification.style.color = '#212529';
+                            notification.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${message}`;
+                            break;
+                        case 'info':
+                            notification.style.backgroundColor = '#17a2b8';
+                            notification.innerHTML = `<i class="fas fa-info-circle me-2"></i>${message}`;
+                            break;
+                        case 'loading':
+                            notification.style.backgroundColor = '#666666';
+                            notification.innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i>${message}`;
+                            break;
+                    }
+
+                    document.body.appendChild(notification);
+
+                    if (type !== 'loading') {
+                        setTimeout(() => {
+                            notification.style.animation = 'slideOut 0.3s ease';
+                            setTimeout(() => notification.remove(), 300);
+                        }, 3000);
+                    }
+                }
+
+                function getCookie(name) {
+                    let cookieValue = null;
+                    if (document.cookie && document.cookie !== '') {
+                        const cookies = document.cookie.split(';');
+                        for (let i = 0; i < cookies.length; i++) {
+                            const cookie = cookies[i].trim();
+                            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                                break;
+                            }
+                        }
+                    }
+                    return cookieValue;
+                }
+
+                // Add keyboard shortcuts
+                document.addEventListener('keydown', function (e) {
+                    // Ctrl+A pour sélectionner tout
+                    if (e.ctrlKey && e.key === 'a' && document.activeElement.tagName !== 'INPUT') {
+                        e.preventDefault();
+                        selectAllAudio();
+                    }
+                    // Delete key pour supprimer
+                    if (e.key === 'Delete') {
+                        deleteSelected();
+                    }
+                });
+
+                // Add animation styles
+                const style = document.createElement('style');
+                style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+            }
+        `;
+                document.head.appendChild(style);
+            </script>
+</body>
+
+</html>

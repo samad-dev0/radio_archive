@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier Fichier Audio - Système d'Archivage Audio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{% static 'css/common.css' %}" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8efff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #28a745 0%, #1e7e34 100%);
+        }
+
+        .form-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+
+        .form-title i {
+            font-size: 3rem;
+            color: #28a745;
+            margin-bottom: 1rem;
+        }
+
+        .form-floating {
+            margin-bottom: 1.5rem;
+            position: static;
+        }
+
+        .form-floating>label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: block;
+            font-size: 0.95rem;
+            position: static;
+        }
+
+        .form-floating>input,
+        .form-floating>textarea,
+        .form-floating>select {
+            position: static;
+        }
+
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(248, 249, 255, 0.5);
+        }
+
+        .form-control:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.15);
+            background: white;
+        }
+
+        .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(248, 249, 255, 0.5);
+        }
+
+        .form-select:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.15);
+            background: white;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #28a745;
+            border-radius: 15px;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: rgba(40, 167, 69, 0.05);
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+
+        .file-upload-area:hover {
+            background: rgba(40, 167, 69, 0.1);
+            border-color: #1e7e34;
+        }
+
+        .file-upload-area.dragover {
+            border-style: solid;
+            background: rgba(30, 126, 52, 0.08);
+        }
+
+        .file-upload-area i {
+            font-size: 4rem;
+            color: #28a745;
+            margin-bottom: 1rem;
+        }
+
+        .file-info {
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .time-ruler {
+            height: 24px;
+            margin-top: -6px;
+        }
+
+        .time-ruler canvas {
+            width: 100%;
+            height: 24px;
+        }
+
+        .btn-custom {
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+
+        .btn-secondary-custom {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary-custom:hover {
+            background: #5a6268;
+            transform: scale(1.05);
+            color: white;
+        }
+
+        .form-actions {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 1rem;
+            color: #28a745;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #1e7e34;
+            text-decoration: none;
+        }
+
+        .alert {
+            border-radius: 12px;
+            border: none;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+        }
+
+        .audio-preview {
+            background: rgba(40, 167, 69, 0.05);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .audio-preview.show {
+            display: block;
+        }
+
+        .preview-title {
+            color: #28a745;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .preview-content {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="sidebar">
+                <img src="{% static 'image/logo_radio_kara.png' %}" alt="Logo Radio KARA" class="img-fluid"
+                    style="max-width: 120px;">
+                <ul class="nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard' %}">
+                            <i class="fas fa-home me-2"></i>Tableau de Bord
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_management' %}">
+                            <i class="fas fa-users me-2"></i>Utilisateurs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'category_management' %}">
+                            <i class="fas fa-tags me-2"></i>Catégories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'audio_management' %}">
+                            <i class="fas fa-music me-2"></i>Audio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">
+                            <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12 main-content">
+                        <div class="page-header">
+                            <h2><i class="fas fa-edit me-3"></i>Modifier un Fichier Audio</h2>
+                            <p class="mb-0">Ajustez les métadonnées et éditez la bande audio avant de sauvegarder</p>
+                        </div>
+
+                        <div class="row justify-content-center">
+                            <div class="col-md-10">
+                                <div class="form-container">
+                                    <div class="form-title">
+                                        <i class="fas fa-magic"></i>
+                                        <h3>Édition du Fichier Audio</h3>
+                                        <p class="text-muted">Chargez la bande existante, éditez-la et enregistrez vos
+                                            modifications</p>
+                                    </div>
+
+                                    {% if messages %}
+                                    {% for message in messages %}
+                                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show"
+                                        role="alert">
+                                        <i
+                                            class="fas fa-{% if message.tags == 'error' %}exclamation-triangle{% else %}check-circle{% endif %} me-2"></i>
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                    {% endfor %}
+                                    {% endif %}
+
+                                    <form method="post" enctype="multipart/form-data" id="audioForm">
+                                        {% csrf_token %}
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    {{ form.title }}
+                                                    <label for="{{ form.title.id_for_label }}">
+                                                        <i class="fas fa-heading me-2"></i>Titre du fichier *
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    {{ form.subtitle }}
+                                                    <label for="{{ form.subtitle.id_for_label }}">
+                                                        <i class="fas fa-heading me-2"></i>Sous-titre
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    {{ form.category }}
+                                                    <label for="{{ form.category.id_for_label }}">
+                                                        <i class="fas fa-tag me-2"></i>Catégorie *
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    {{ form.band_number }}
+                                                    <label for="{{ form.band_number.id_for_label }}">
+                                                        <i class="fas fa-hashtag me-2"></i>Numéro de bande *
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    {{ form.recording_number }}
+                                                    <label for="{{ form.recording_number.id_for_label }}">
+                                                        <i class="fas fa-hashtag me-2"></i>Numéro d'enregistrement *
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    {{ form.producer }}
+                                                    <label for="{{ form.producer.id_for_label }}">
+                                                        <i class="fas fa-user-tie me-2"></i>Producteur/Réalisateur *
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    {{ form.recording_date }}
+                                                    <label for="{{ form.recording_date.id_for_label }}">
+                                                        <i class="fas fa-calendar me-2"></i>Date d'enregistrement *
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    {{ form.broadcast_date }}
+                                                    <label for="{{ form.broadcast_date.id_for_label }}">
+                                                        <i class="fas fa-calendar-alt me-2"></i>Date de diffusion *
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    {{ form.duration }}
+                                                    <label for="{{ form.duration.id_for_label }}">
+                                                        <i class="fas fa-clock me-2"></i>Durée (HH:MM:SS)
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-floating">
+                                                    {{ form.speed }}
+                                                    <label for="{{ form.speed.id_for_label }}">
+                                                        <i class="fas fa-tachometer-alt me-2"></i>Vitesse *
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-floating">
+                                            {{ form.description }}
+                                            <label for="{{ form.description.id_for_label }}">
+                                                <i class="fas fa-align-left me-2"></i>Description
+                                            </label>
+                                        </div>
+
+                                        <div class="file-info" id="fileInfo">
+                                            <i class="fas fa-check-circle me-2"></i>
+                                            <strong id="fileName"></strong>
+                                            <span id="fileSize" class="ms-2 text-muted"></span>
+                                        </div>
+
+                                        <div class="audio-preview" id="audioPreview">
+                                            <h5 class="preview-title">
+                                                <i class="fas fa-eye me-2"></i>Aperçu du fichier
+                                            </h5>
+                                            <div class="preview-content">
+                                                <div class="row g-3">
+                                                    <div class="col-md-6">
+                                                        <strong>Titre:</strong> <span id="previewTitle">Non
+                                                            spécifié</span><br>
+                                                        <strong>Sous-titre:</strong> <span id="previewSubtitle">Non
+                                                            spécifié</span><br>
+                                                        <strong>Catégorie:</strong> <span id="previewCategory">Non
+                                                            spécifiée</span><br>
+                                                        <strong>Producteur:</strong> <span id="previewProducer">Non
+                                                            spécifié</span>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <strong>Numéro de bande:</strong> <span
+                                                            id="previewBandNumber">Non spécifié</span><br>
+                                                        <strong>Numéro d'enregistrement:</strong> <span
+                                                            id="previewRecordingNumber">Non spécifié</span><br>
+                                                        <strong>Date d'enregistrement:</strong> <span
+                                                            id="previewRecordingDate">Non spécifiée</span><br>
+                                                        <strong>Date de diffusion:</strong> <span
+                                                            id="previewBroadcastDate">Non spécifiée</span><br>
+                                                        <strong>Durée:</strong> <span id="previewDuration">Non
+                                                            spécifiée</span><br>
+                                                        <strong>Vitesse:</strong> <span id="previewSpeed">Non
+                                                            spécifiée</span>
+                                                    </div>
+                                                </div>
+                                                <div class="text-center mt-3">
+                                                    <i class="fas fa-music fa-3x text-primary"></i>
+                                                    <p class="mt-2 mb-0">Fichier audio prêt</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-actions">
+                                            <button type="submit" id="saveBtn"
+                                                class="btn btn-primary-custom btn-custom me-3" disabled>
+                                                <i class="fas fa-save me-2"></i>Enregistrer les modifications
+                                            </button>
+                                            <small id="dirtyBadge" class="text-warning fw-bold" style="display:none;">
+                                                Modifié
+                                            </small>
+                                            <a href="{% url 'audio_management' %}"
+                                                class="btn btn-secondary-custom btn-custom">
+                                                <i class="fas fa-arrow-left me-2"></i>Retour
+                                            </a>
+                                            {% if audio %}
+                                            <a href="{% url 'download_audio' audio.id %}"
+                                                class="btn btn-outline-primary btn-custom ms-2">
+                                                <i class="fas fa-download me-2"></i>Télécharger
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </form>
+
+                                    <div class="text-center mt-3">
+                                        <a href="{% url 'audio_management' %}" class="back-link">
+                                            <i class="fas fa-arrow-left me-1"></i>Retour à la gestion audio
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                const fileInput = document.querySelector('input[type="file"]');
+                const fileUploadArea = document.getElementById('fileUploadArea');
+                const fileInfo = document.getElementById('fileInfo');
+                const fileName = document.getElementById('fileName');
+                const fileSize = document.getElementById('fileSize');
+                const audioPreview = document.getElementById('audioPreview');
+                const saveBtn = document.getElementById('saveBtn');
+                const dirtyBadge = document.getElementById('dirtyBadge');
+                const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
+
+                // Gérer la zone de téléchargement si elle existe
+                if (fileUploadArea) {
+                    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                        fileUploadArea.addEventListener(eventName, preventDefaults, false);
+                    });
+
+                    function preventDefaults(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }
+
+                    ['dragenter', 'dragover'].forEach(eventName => {
+                        fileUploadArea.addEventListener(eventName, highlight, false);
+                    });
+
+                    ['dragleave', 'drop'].forEach(eventName => {
+                        fileUploadArea.addEventListener(eventName, unhighlight, false);
+                    });
+
+                    function highlight(e) {
+                        fileUploadArea.classList.add('dragover');
+                    }
+
+                    function unhighlight(e) {
+                        fileUploadArea.classList.remove('dragover');
+                    }
+
+                    fileUploadArea.addEventListener('drop', handleDrop, false);
+
+                    function handleDrop(e) {
+                        const dt = e.dataTransfer;
+                        const files = dt.files;
+                        if (typeof DataTransfer !== 'undefined') {
+                            const transfer = new DataTransfer();
+                            Array.from(files).forEach(file => transfer.items.add(file));
+                            fileInput.files = transfer.files;
+                        } else {
+                            fileInput.files = files;
+                        }
+                        handleFileSelect();
+                    }
+
+                    fileInput.addEventListener('change', handleFileSelect);
+
+                    function handleFileSelect() {
+                        const file = fileInput.files[0];
+                        if (file) {
+                            if (file.size > MAX_FILE_SIZE) {
+                                alert('Le fichier dépasse 100MB. Veuillez choisir un fichier plus léger.');
+                                fileInput.value = '';
+                                if (fileInfo) fileInfo.classList.remove('show');
+                                if (audioPreview) audioPreview.classList.remove('show');
+                                if (audioEditor) audioEditor.clearAudio();
+                                return;
+                            }
+                            if (fileName) fileName.textContent = file.name;
+                            if (fileSize) fileSize.textContent = formatFileSize(file.size);
+                            if (fileInfo) fileInfo.classList.add('show');
+                            updatePreview();
+                            if (isAudioFile(file) && audioEditor) {
+                                audioEditor.loadAudioFromFile(file);
+                            } else if (!isAudioFile(file)) {
+                                alert('Veuillez sélectionner un fichier audio valide (MP3, WAV, OGG, etc.).');
+                                fileInput.value = '';
+                                if (fileInfo) fileInfo.classList.remove('show');
+                                if (audioPreview) audioPreview.classList.remove('show');
+                                if (audioEditor) audioEditor.clearAudio();
+                                return;
+                            }
+                        } else {
+                            if (fileInfo) fileInfo.classList.remove('show');
+                            if (audioPreview) audioPreview.classList.remove('show');
+                            if (audioEditor) audioEditor.clearAudio();
+                        }
+                        if (fileInput && fileInput.files) {
+                            saveBtn.disabled = !fileInput.files.length;
+                        }
+                    }
+                }
+
+                function formatFileSize(bytes) {
+                    if (bytes === 0) return '0 Bytes';
+                    const k = 1024;
+                    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                    const i = Math.floor(Math.log(bytes) / Math.log(k));
+                    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+                }
+
+                function isAudioFile(file) {
+                    if (!file) return false;
+                    if (file.type && file.type.startsWith('audio/')) return true;
+                    const extension = file.name ? file.name.split('.').pop() : '';
+                    return /\.(mp3|wav|ogg|m4a|aac|webm|flac)$/i.test(extension ? `.${extension}` : '');
+                }
+
+                const form = document.getElementById('audioForm');
+                const inputs = form.querySelectorAll('input, select, textarea');
+
+                inputs.forEach(input => {
+                    input.addEventListener('input', updatePreview);
+                    input.addEventListener('change', () => {
+                        saveBtn.disabled = false;
+                    });
+                });
+
+                function updatePreview() {
+                    const title = document.querySelector('input[name="title"]').value;
+                    const subtitle = document.querySelector('input[name="subtitle"]').value;
+                    const categorySelect = document.querySelector('select[name="category"]');
+                    const category = categorySelect && categorySelect.selectedIndex >= 0
+                        ? categorySelect.options[categorySelect.selectedIndex].textContent.trim()
+                        : '';
+                    const producer = document.querySelector('input[name="producer"]').value;
+                    const bandNumber = document.querySelector('input[name="band_number"]').value;
+                    const recordingNumber = document.querySelector('input[name="recording_number"]').value;
+                    const recordingDate = document.querySelector('input[name="recording_date"]').value;
+                    const duration = document.querySelector('input[name="duration"]').value;
+                    const speed = document.querySelector('input[name="speed"]').value;
+                    const broadcastDate = document.querySelector('input[name="broadcast_date"]').value;
+
+                    if (title || category || producer || duration) {
+                        document.getElementById('previewTitle').textContent = title || 'Non spécifié';
+                        document.getElementById('previewSubtitle').textContent = subtitle || 'Non spécifié';
+                        document.getElementById('previewCategory').textContent = category || 'Non spécifiée';
+                        document.getElementById('previewProducer').textContent = producer || 'Non spécifié';
+                        document.getElementById('previewBandNumber').textContent = bandNumber || 'Non spécifié';
+                        document.getElementById('previewRecordingNumber').textContent = recordingNumber || 'Non spécifié';
+                        document.getElementById('previewRecordingDate').textContent = recordingDate || 'Non spécifiée';
+                        document.getElementById('previewDuration').textContent = duration || 'Non spécifiée';
+                        document.getElementById('previewSpeed').textContent = speed || 'Non spécifiée';
+                        document.getElementById('previewBroadcastDate').textContent = broadcastDate || 'Non spécifiée';
+                        audioPreview.classList.add('show');
+                    } else {
+                        audioPreview.classList.remove('show');
+                    }
+                }
+
+                let mediaRecorder;
+                let recordedChunks = [];
+                let timerInterval;
+                let startTime;
+
+                const recordBtn = document.getElementById('recordBtn');
+                const stopBtn = document.getElementById('stopBtn');
+                const playBtn = document.getElementById('playBtn');
+                const recordingStatus = document.getElementById('recordingStatus');
+                const recordingTimer = document.getElementById('recordingTimer');
+                const timerDisplay = document.getElementById('timer');
+                const recordedAudio = document.getElementById('recordedAudio');
+
+                recordBtn.addEventListener('click', startRecording);
+                stopBtn.addEventListener('click', stopRecording);
+                playBtn.addEventListener('click', playRecording);
+
+                async function startRecording() {
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                        mediaRecorder = new MediaRecorder(stream);
+
+                        recordedChunks = [];
+                        mediaRecorder.ondataavailable = (event) => {
+                            if (event.data.size > 0) {
+                                recordedChunks.push(event.data);
+                            }
+                        };
+
+                        mediaRecorder.onstop = () => {
+                            const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+                            const audioUrl = URL.createObjectURL(blob);
+                            recordedAudio.src = audioUrl;
+
+                            const file = new File([blob], `recording_${Date.now()}.webm`, { type: 'audio/webm' });
+                            const dataTransfer = new DataTransfer();
+                            dataTransfer.items.add(file);
+                            fileInput.files = dataTransfer.files;
+
+                            handleFileSelect();
+
+                            stream.getTracks().forEach(track => track.stop());
+                        };
+
+                        mediaRecorder.start();
+                        startTime = Date.now();
+                        timerInterval = setInterval(updateTimer, 1000);
+
+                        recordBtn.disabled = true;
+                        stopBtn.disabled = false;
+                        playBtn.disabled = true;
+                        recordingStatus.innerHTML = '<i class="fas fa-circle text-danger me-1"></i>Enregistrement en cours...';
+                        recordingTimer.style.display = 'block';
+                        recordedAudio.style.display = 'none';
+
+                    } catch (error) {
+                        console.error('Error starting recording:', error);
+                        alert('Erreur lors du démarrage de l\'enregistrement. Vérifiez les permissions du microphone.');
+                    }
+                }
+
+                function stopRecording() {
+                    if (mediaRecorder && mediaRecorder.state === 'recording') {
+                        mediaRecorder.stop();
+                        clearInterval(timerInterval);
+
+                        recordBtn.disabled = false;
+                        stopBtn.disabled = true;
+                        playBtn.disabled = false;
+                        recordingStatus.innerHTML = '<i class="fas fa-check-circle text-success me-1"></i>Enregistrement terminé';
+                        recordingTimer.style.display = 'none';
+                        recordedAudio.style.display = 'block';
+                    }
+                }
+
+                function playRecording() {
+                    if (recordedAudio.src) {
+                        recordedAudio.play();
+                    }
+                }
+
+                function updateTimer() {
+                    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                    const minutes = Math.floor(elapsed / 60);
+                    const seconds = elapsed % 60;
+                    timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+
+                class AudioEditor {
+                    constructor() {
+                        this.audioBuffer = null;
+                        this.isDirty = false;
+                    }
+
+                    hasEdits() {
+                        return !!this.audioBuffer && this.isDirty;
+                    }
+
+                    exportAudio() {
+                        return new Blob([], { type: 'audio/wav' });
+                    }
+
+                    clearAudio() {
+                        this.audioBuffer = null;
+                        this.isDirty = false;
+                    }
+
+                    loadAudioFromFile(file) {
+                        // Pas d'édition audio dans cette version
+                    }
+                }
+
+                const audioEditor = new AudioEditor();
+
+                // Gestionnaire de soumission du formulaire
+                const originalForm = document.getElementById('audioForm');
+
+                // Activer le bouton de sauvegarde lors de la modification des champs
+                const formInputs = originalForm.querySelectorAll('input, select, textarea');
+                formInputs.forEach(input => {
+                    input.addEventListener('change', () => {
+                        saveBtn.disabled = false;
+                    });
+                });
+
+                originalForm.addEventListener('submit', function (e) {
+                    if (audioEditor.hasEdits()) {
+                        e.preventDefault();
+
+                        const editedBlob = audioEditor.exportAudio();
+                        const editedFile = new File([editedBlob], `edited_audio_${Date.now()}.wav`, { type: 'audio/wav' });
+                        const dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(editedFile);
+                        fileInput.files = dataTransfer.files;
+
+                        fileName.textContent = editedFile.name;
+                        fileSize.textContent = formatFileSize(editedFile.size);
+                        fileInfo.classList.add('show');
+                        updatePreview();
+
+                        setTimeout(() => {
+                            originalForm.submit();
+                        }, 50);
+                    }
+                });
+
+                const existingAudioUrl = "{{ audio_url|default:'' }}";
+                if (existingAudioUrl) {
+                    fetch(existingAudioUrl)
+                        .then(response => response.blob())
+                        .then(blob => {
+                            const inferredName = existingAudioUrl.split('/').pop().split('?')[0] || 'audio_actuel.wav';
+                            const file = new File([blob], inferredName, { type: blob.type || 'audio/wav' });
+                            const dataTransfer = new DataTransfer();
+                            dataTransfer.items.add(file);
+                            fileInput.files = dataTransfer.files;
+                            handleFileSelect();
+                        })
+                        .catch(err => {
+                            console.error('Erreur chargement audio existant:', err);
+                            // Autoriser quand même la sauvegarde des métadonnées
+                        });
+                            saveBtn.disabled = false;
+                        });
+                } else {
+                    updatePreview();
+                    // Autoriser la sauvegarde même sans chargement initial (au cas où)
+                    saveBtn.disabled = false;
+                }
+            </script>
+</body>
+
+</html>

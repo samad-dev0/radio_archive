@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Système d'Archivage Audio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{% static 'css/common.css' %}" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8efff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .welcome-header {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .stat-card {
+            background: white;
+            border: none;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .recent-activities {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            margin-right: 1rem;
+            color: #007bff;
+        }
+
+        .quick-actions {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn {
+            margin: 0.25rem;
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="sidebar">
+                <img src="{% static 'image/logo_radio_kara.png' %}" alt="Logo Radio KARA" class="img-fluid"
+                    style="max-width: 120px;">
+                <ul class="nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'dashboard' %}">
+                            <i class="fas fa-home me-2"></i>Tableau de Bord
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_management' %}">
+                            <i class="fas fa-users me-2"></i>Utilisateurs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'category_management' %}">
+                            <i class="fas fa-tags me-2"></i>Catégories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'audio_management' %}">
+                            <i class="fas fa-music me-2"></i>Audio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">
+                            <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12 main-content">
+                        <div class="welcome-header">
+                            <h2><i class="fas fa-user-circle me-3"></i>Bienvenue, {{ user.get_full_name|default:user.username }} !</h2>
+                            <p class="mb-0">Tableau de bord du système d'archivage audio</p>
+                        </div>
+
+                        <div class="quick-actions">
+                            <h4><i class="fas fa-bolt me-2"></i>Actions Rapides</h4>
+                            <div class="d-flex flex-wrap">
+                                <a href="{% url 'add_user' %}" class="btn btn-outline-primary action-btn">
+                                    <i class="fas fa-user-plus me-1"></i>Ajouter Utilisateur
+                                </a>
+                                <a href="{% url 'add_category' %}" class="btn btn-outline-success action-btn">
+                                    <i class="fas fa-plus-circle me-1"></i>Nouvelle Catégorie
+                                </a>
+                                <a href="{% url 'add_audio' %}" class="btn btn-outline-info action-btn">
+                                    <i class="fas fa-upload me-1"></i>Ajouter Audio
+                                </a>
+                                <a href="{% url 'categories' %}" class="btn btn-outline-secondary action-btn">
+                                    <i class="fas fa-search me-1"></i>Explorer Catégories
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="stat-card text-center">
+                                    <div class="stat-icon text-primary">
+                                        <i class="fas fa-music"></i>
+                                    </div>
+                                    <div class="stat-number text-primary">{{ audio_count }}</div>
+                                    <h5 class="text-muted">Fichiers Audio Archivés</h5>
+                                    <small class="text-muted">Total des enregistrements</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card text-center">
+                                    <div class="stat-icon text-success">
+                                        <i class="fas fa-tags"></i>
+                                    </div>
+                                    <div class="stat-number text-success">{{ category_count }}</div>
+                                    <h5 class="text-muted">Catégories</h5>
+                                    <small class="text-muted">Organisations thématiques</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card text-center">
+                                    <div class="stat-icon text-warning">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div class="stat-number text-warning">{{ user_count|default:1 }}</div>
+                                    <h5 class="text-muted">Utilisateurs</h5>
+                                    <small class="text-muted">Membres actifs</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="recent-activities">
+                                    <h4><i class="fas fa-clock me-2"></i>Activités Récentes</h4>
+                                    {% if recent_activities %}
+                                    {% for activity in recent_activities %}
+                                    <div class="activity-item">
+                                        <div class="activity-icon">
+                                            <i class="fas fa-file-audio"></i>
+                                        </div>
+                                        <div>
+                                            <strong>{{ activity.title }}</strong><br>
+                                            <small class="text-muted">
+                                                Ajouté le {{ activity.uploaded_at|date:"d/m/Y à H:i" }} •
+                                                Catégorie: {{ activity.category.name }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">Aucune activité récente</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-card">
+                                    <h5 class="text-center mb-3"><i class="fas fa-chart-pie me-2"></i>Statistiques</h5>
+                                    <div class="mb-3">
+                                        <small class="text-muted">Espace utilisé</small>
+                                        <div class="progress">
+                                            <div class="progress-bar bg-primary" role="progressbar" style="width: 65%"
+                                                aria-valuenow="65" aria-valuemin="0" aria-valuemax="100">65%</div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <small class="text-muted">Fichiers cette semaine</small>
+                                        <div class="progress">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: 45%"
+                                                aria-valuenow="45" aria-valuemin="0" aria-valuemax="100">45%</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-center mt-3">
+                                        <small class="text-muted">Dernière sauvegarde: {{ "now"|date:"d/m/Y" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
